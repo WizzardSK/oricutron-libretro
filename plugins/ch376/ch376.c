@@ -44,7 +44,7 @@ extern struct Library *SysBase;
 #include <sys/stat.h>
 //@iss #include <shlwapi.h>
 
-#elif defined(__unix__) || defined(__APPLE__) || defined(__HAIKU__) || defined(__MINT__)
+#elif defined(__unix__) || defined(__SWITCH__) || defined(__APPLE__) || defined(__HAIKU__) || defined(__MINT__)
 
 #include <stdlib.h>
 #include <stdint.h>
@@ -1061,7 +1061,7 @@ static CH376_S32 system_get_file_offset(CH376_CONTEXT *context, CH376_FILE file)
 
 /* /// */
 
-#elif defined(__unix__) || defined(__APPLE__) || defined(__HAIKU__)
+#elif defined(__unix__) || defined(__SWITCH__) || defined(__APPLE__) || defined(__HAIKU__)
 
 /* /// "POSIX system functions" */
 

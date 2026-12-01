@@ -80,7 +80,7 @@ typedef struct
 
 #define UNUSED
 
-#elif defined(__unix__) || defined(__APPLE__) || defined(__HAIKU__) || defined(__MINT__)
+#elif defined(__unix__) || defined(__SWITCH__) || defined(__APPLE__) || defined(__HAIKU__) || defined(__MINT__)
 
 #include <stdint.h>
 #include <stdbool.h>
