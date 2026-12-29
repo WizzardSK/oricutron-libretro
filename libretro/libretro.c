@@ -204,6 +204,17 @@ static struct retro_core_option_v2_definition option_defs[] = {
     },
     "enabled"
   },
+  {
+    "oricutron_dpad", "D-Pad", NULL,
+    "The keys the RetroPad's D-pad presses: the cursor keys, or I J K L (up, left, down, right) for games played with those, such as Cross Chase.",
+    NULL, NULL,
+    {
+      { "cursor", "Cursor Keys" },
+      { "ijkl", "I J K L" },
+      { NULL, NULL },
+    },
+    "cursor"
+  },
   { NULL, NULL, NULL, NULL, NULL, NULL, {{0}}, NULL },
 };
 
@@ -257,6 +268,7 @@ void retro_set_environment(retro_environment_t cb)
       { "oricutron_machine", "Machine; auto|atmos|oric1|o16k|telestrat|pravetz" },
       { "oricutron_drive", "Disk Drive; auto|microdisc|jasmin|bd500|pravetz|none" },
       { "oricutron_turbotape", "Turbo Tape; enabled|disabled" },
+      { "oricutron_dpad", "D-Pad; cursor|ijkl" },
       { NULL, NULL },
     };
     cb(RETRO_ENVIRONMENT_SET_VARIABLES, vars);
@@ -593,12 +605,19 @@ static const struct { unsigned id; int key; } pad_keys[] = {
   { RETRO_DEVICE_ID_JOYPAD_START,  RETROK_RETURN },
 };
 
+/* the D-pad's keys as the D-Pad option sets them, in pad_keys' order */
+static const int dpad_ijkl[4] = { RETROK_i, RETROK_k, RETROK_j, RETROK_l };
+static int dpad_mode = -1;
+
 static void update_input(void)
 {
   unsigned char now[RETROK_LAST];
+  bool changed = false;
   size_t i;
   int k;
 
+  if(dpad_mode < 0 || (environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE_UPDATE, &changed) && changed))
+    dpad_mode = strcmp(get_option("oricutron_dpad", "cursor"), "ijkl") == 0;
   input_poll_cb();
   memset(now, 0, sizeof(now));
   for(k = RETROK_BACKSPACE; k < RETROK_LAST; k++)
@@ -606,7 +625,7 @@ static void update_input(void)
       now[k] = 1;
   for(i = 0; i < sizeof(pad_keys) / sizeof(pad_keys[0]); i++)
     if(input_state_cb(0, RETRO_DEVICE_JOYPAD, 0, pad_keys[i].id))
-      now[pad_keys[i].key] = 1;
+      now[(dpad_mode && i < 4) ? dpad_ijkl[i] : pad_keys[i].key] = 1;
 
   for(k = 0; k < RETROK_LAST; k++)
   {
